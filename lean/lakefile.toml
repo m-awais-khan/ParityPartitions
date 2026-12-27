@@ -1,0 +1,5 @@
+name = "PartitionParity"
+defaultTargets = ["PartitionParity"]
+
+[[lean_lib]]
+name = "PartitionParity"

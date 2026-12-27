@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "An Elementary Proof of a Ratio Inequality for Partitions with Parts Separated by Parity"
+message: "If you use this formalization, code, or manuscript, please cite it as below."
+type: software
+authors:
+  - family-names: "Khan"
+    given-names: "Awais"
+    affiliation: "Independent Researcher, Lahore, Pakistan"
+    email: "awais.khan.dot@gmail.com"
+  - family-names: "Soofi"
+    given-names: "Ali Wahaj"
+    affiliation: "Independent Researcher, Lahore, Pakistan"
+    email: "awahaj101@gmail.com"
+  - family-names: "Shahzad"
+    given-names: "Zunair"
+    affiliation: "Independent Researcher, Lahore, Pakistan"
+    email: "mzunairshahzad9@gmail.com"
+version: "1.0.0"
+date-released: "2026-12-27"
+license: MIT
+keywords:
+  - integer partitions
+  - partitions with parts separated by parity
+  - combinatorial inequalities
+  - Lean 4
+  - formal verification
+abstract: >-
+  Manuscript, pure Lean 4 (v4.14.0, no Mathlib) formal verification, and exact
+  Python verification scripts proving the first part of Conjecture 10.3 and
+  resolving Remark 10.4 and Remark 10.6 of Alanazi, Kalita, Mahanta, and Saikia
+  (arXiv:2611.38934) on non-unitary partitions with parts separated by parity.

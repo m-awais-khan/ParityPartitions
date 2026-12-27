@@ -1,0 +1,570 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{array}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\title[A Ratio Inequality for Partitions with Parts Separated by Parity]{An Elementary Proof of a Ratio Inequality for Partitions with Parts Separated by Parity}
+
+\author[Awais Khan, Ali Wahaj Soofi, and Zunair Shahzad]{Awais Khan, Ali Wahaj Soofi, and Zunair Shahzad}
+
+\makeatletter
+\def\@setauthors{%
+  \begingroup
+  \def\thanks{\protect\thanks@warning}%
+  \trivlist
+  \centering\footnotesize \@topsep24\p@\relax
+  \advance\@topsep by -\baselineskip
+  \item\relax
+  \noindent
+  \begin{minipage}[t]{0.32\textwidth}\centering
+    {\normalsize\textsc{Awais Khan}}\\[3pt]
+    {\small\textit{Independent Researcher}}\\
+    {\small\textit{Lahore, Pakistan}}\\
+    {\footnotesize\ttfamily awais.khan.dot@gmail.com}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\textwidth}\centering
+    {\normalsize\textsc{Ali Wahaj Soofi}}\\[3pt]
+    {\small\textit{Independent Researcher}}\\
+    {\small\textit{Lahore, Pakistan}}\\
+    {\footnotesize\ttfamily awahaj101@gmail.com}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\textwidth}\centering
+    {\normalsize\textsc{Zunair Shahzad}}\\[3pt]
+    {\small\textit{Independent Researcher}}\\
+    {\small\textit{Lahore, Pakistan}}\\
+    {\footnotesize\ttfamily mzunairshahzad9@gmail.com}
+  \end{minipage}%
+  \endtrivlist
+  \endgroup
+}
+\makeatother
+\date{December 2026}
+
+\subjclass[2020]{05A17, 05A20, 11P81, 68V20}
+\keywords{Partitions with parts separated by parity, partition inequalities, combinatorial injections, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We prove the first part of Conjecture~10.3 and resolve the odd-integer threshold observed in Remark~10.6 of Alanazi, Kalita, Mahanta, and Saikia (arXiv:2611.38934). Working in Convention~(A) for non-unitary partitions with parts separated by parity, we show that
+\[
+p(m) > 4\,q_{od}^{eu}(2m) \qquad \text{for all } m \ge 1,
+\]
+which implies $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ for all even $n \ge 2$. Using the same method together with an exact bijective formula for $q_{eu}^{od}(n)$, we also show that $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ for all odd $n \ge 61$, while $q_{eu}^{od}(n) \le 5\,q_{od}^{eu}(n)$ for all odd $1 \le n \le 59$. Together, these results characterize all positive integers $n$ satisfying $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ in Convention~(A). The proofs avoid the circle method and asymptotic formulas, relying instead on explicit combinatorial injections and exact finite computation up to $n = 4800$. All combinatorial arguments and finite checks have been formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{partition} of a non-negative integer $n$ is a weakly decreasing sequence $\lambda = (\lambda_1, \lambda_2, \ldots, \lambda_r)$ of positive integers summing to $n$. We write $|\lambda| = n$ for the size of $\lambda$ and $\ell(\lambda) = r$ for its length, with the empty partition $\emptyset$ having $|\emptyset| = \ell(\emptyset) = 0$. Let $\mathcal{P}(n)$ denote the set of all partitions of $n$, and let $p(n) = |\mathcal{P}(n)|$. We write $p_{\le k}(n)$ for the number of partitions of $n$ into parts at most $k$, and $p_{\ge s}(n)$ for the number of partitions of $n$ into parts at least $s$, with $p(0) = p_{\le k}(0) = p_{\ge s}(0) = 1$. For a partition $\lambda$, let $m_i(\lambda)$ be the multiplicity of the part $i$ in $\lambda$, and let $\lambda'$ be the conjugate partition of $\lambda$. Then $\lambda'_i - \lambda'_{i+1} = m_i(\lambda)$ for every $i \ge 1$, where we set $\lambda'_i = 0$ for $i > \lambda_1$.
+
+Andrews \cite{Andrews2018,Andrews2019} introduced partitions whose parts are separated by parity, in which all even parts lie either strictly below or strictly above all odd parts. Following subsequent work by Bringmann and Jennings-Shaffer \cite{BringmannJenningsShaffer2019}, Bringmann, Craig, and Nazaroglu \cite{BringmannCraigNazaroglu2025}, and Ballantine and Welch \cite{BallantineWelch2025}, Alanazi, Kalita, Mahanta, and Saikia \cite{AKMS2026} studied eight families of \emph{non-unitary} partitions (partitions with all parts at least $2$) whose parts are separated by parity. In this paper we consider two of these families:
+\begin{itemize}
+\item $Q_{od}^{eu,\mathrm{(A)}}(n)$, the set of partitions of $n$ with all parts $\ge 2$ and at least one odd part, in which all odd parts are distinct (hence $\ge 3$), all even parts are unrestricted (hence $\ge 2$), and every odd part is smaller than every even part;
+\item $Q_{eu}^{od,\mathrm{(A)}}(n)$, the set of partitions of $n$ with all parts $\ge 2$, in which all even parts are unrestricted (and there may be no even parts), all odd parts are distinct (hence $\ge 3$), and every even part is smaller than every odd part.
+\end{itemize}
+The superscript $\mathrm{(A)}$ indicates Convention~(A) (used in \cite{BringmannJenningsShaffer2019,AKMS2026}), under which the lower class must be non-empty except when the lower class consists of unrestricted even parts. Throughout the paper we work in Convention~(A) and write $q_{od}^{eu}(n) = |Q_{od}^{eu,\mathrm{(A)}}(n)|$ and $q_{eu}^{od}(n) = |Q_{eu}^{od,\mathrm{(A)}}(n)|$.
+
+Alanazi, Kalita, Mahanta, and Saikia \cite[Theorem~1.4]{AKMS2026} proved combinatorially that $q_{od}^{eu}(n) \le q_{eu}^{od}(n)$ for all $n \ge 1$, with strict inequality for $n > 3$. Using the asymptotic formulas of Bringmann, Craig, and Nazaroglu \cite{BringmannCraigNazaroglu2025} and Hardy--Ramanujan \cite{Andrews1976}, they also showed \cite[Proposition~10.5]{AKMS2026} that $q_{eu}^{od}(n)/q_{od}^{eu}(n) \to \infty$ as $n \to \infty$, though without an effective threshold. Based on numerical data up to $n = 400$, they conjectured in \cite[Conjecture~10.3]{AKMS2026} that $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ for all even $n \ge 2$. In \cite[Remark~10.4]{AKMS2026}, they noted that the injection of their Theorem~1.4 gives $q_{eu}^{od}(2m) \ge q_{od}^{eu}(2m) + p(m)$, so the conjecture for even $n$ would follow from $p(m) > 4\,q_{od}^{eu}(2m)$ for all $m \ge 1$. For odd integers up to $400$, they further observed in \cite[Remark~10.6]{AKMS2026} that $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ fails for all odd $n \le 59$ and holds for all odd $61 \le n \le 400$.
+
+The aim of this paper is to prove both statements by elementary combinatorial injections and exact finite arithmetic.
+
+\begin{theorem}\label{thm:even}
+In Convention~\textup{(A)}, for every integer $m \ge 1$,
+\begin{equation}\label{eq:pm-bound}
+p(m) > 4\,q_{od}^{eu}(2m).
+\end{equation}
+Consequently, for every even integer $n \ge 2$,
+\begin{equation}\label{eq:even-five}
+q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}\label{thm:odd}
+In Convention~\textup{(A)}, for every odd integer $n \ge 61$,
+\begin{equation}\label{eq:odd-five}
+q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n),
+\end{equation}
+whereas $q_{eu}^{od}(n) \le 5\,q_{od}^{eu}(n)$ for every odd integer $1 \le n \le 59$.
+\end{theorem}
+
+Combining Theorems~\ref{thm:even} and~\ref{thm:odd} gives the full classification of positive integers satisfying the inequality.
+
+\begin{corollary}\label{cor:classification}
+In Convention~\textup{(A)}, for every positive integer $n \ge 1$,
+\[
+q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n) \iff (n \ge 2 \text{ is even}) \;\text{ or }\; (n \ge 61 \text{ is odd}).
+\]
+\end{corollary}
+
+In the proof of Theorem~\ref{thm:odd} we also use the following bijective formulas for $q_{eu}^{od}(n)$, which may be of independent interest.
+
+\begin{proposition}\label{prop:qeu-formula}
+For every integer $m \ge 1$, in Convention~\textup{(A)},
+\begin{align}
+q_{eu}^{od}(2m) &= p(m) + \sum_{k \ge 1} \bigl(p(m - 2k^2) - p_{\le 2k-1}(m - 2k^2)\bigr), \label{eq:qeu-even}\\
+q_{eu}^{od}(2m+1) &= \sum_{k \ge 0} \bigl(p(m - 2k^2 - 2k) - p_{\le 2k}(m - 2k^2 - 2k)\bigr), \label{eq:qeu-odd}
+\end{align}
+where terms with negative arguments are taken to be $0$. In particular, for all $m \ge 5$,
+\begin{equation}\label{eq:qeu-odd-lb}
+q_{eu}^{od}(2m+1) \ge 2\,p(m) - 4\,p_{\ge 2}(m) - m.
+\end{equation}
+\end{proposition}
+
+The idea of the proof is straightforward. Asymptotically, $q_{od}^{eu}(n)$ is of order $p(\lfloor n/2\rfloor)/\sqrt{n}$, while $q_{eu}^{od}(n)$ grows faster than $p(\lfloor n/2\rfloor)$. To obtain an explicit proof without asymptotics, it is enough to establish an elementary upper bound on $q_{od}^{eu}(n)/p(\lfloor n/2\rfloor)$ that falls below $1/4$ for even $n$, and below one fifth of the lower bound in \eqref{eq:qeu-odd-lb} divided by $p(m)$ for odd $n$, at a moderate threshold $m_0$, and then verify the remaining finite range directly.
+
+The rest of the paper is organized as follows. In Section~\ref{sec:prelim} we recall the staircase transfer injection from \cite{AKMS2026} and prove Proposition~\ref{prop:qeu-formula}. Section~\ref{sec:lemmas} establishes three explicit upper bounds on $p_{\ge s}(r)$, on an auxiliary restricted partition set $\mathcal{V}_J^*(m)$, and on $p_{\ge 2}(r)$, each proved by direct injections on partitions and their conjugates. In Section~\ref{sec:decomp} we encode $Q_{od}^{eu,\mathrm{(A)}}(n)$ in half-size coordinates and split it into a finite head and a tail that maps at most two-to-one into $\mathcal{V}_J^*(m)$. Section~\ref{sec:even-odd} combines these estimates to prove Theorems~\ref{thm:even} and~\ref{thm:odd} for $m \ge 2000$ and $m \ge 2400$, respectively. Section~\ref{sec:remarks} gives brief remarks on growth rates and related conjectures of \cite{AKMS2026}, and Section~\ref{sec:verif} describes the exact finite computations and the Lean~4 formal verification.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For completeness, we first recall the staircase transfer injection of \cite[Theorem~1.4 and Remark~10.4]{AKMS2026}, and then give the proof of Proposition~\ref{prop:qeu-formula}.
+
+\begin{lemma}[\cite{AKMS2026}]\label{lem:transfer}
+In Convention~\textup{(A)}, for every integer $m \ge 1$,
+\[
+q_{eu}^{od}(2m) \ge q_{od}^{eu}(2m) + p(m).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\lambda \in Q_{od}^{eu,\mathrm{(A)}}(2m)$ have even parts $U = (u_1 \ge \cdots \ge u_a)$ and distinct odd parts $D = (d_1 > \cdots > d_b \ge 3)$, where $b \ge 1$ and, if $a \ge 1$, $u_a > d_1$. If $a = 0$, put $\psi(\lambda) = \lambda$, which lies in $Q_{eu}^{od,\mathrm{(A)}}(2m)$ and contains odd parts. If $a \ge 1$, let $r = \min(a, b)$ and $s_i = 2(r - i) + 1$ for $1 \le i \le r$. Define $\psi(\lambda)$ to be the partition with upper (odd) parts
+\[
+u_1 + s_1 > \cdots > u_r + s_r > d_1 > \cdots > d_{b-r}
+\]
+and lower (even) parts
+\[
+u_{r+1} \ge \cdots \ge u_a > d_{b-r+1} - s_1 \ge \cdots \ge d_b - s_r.
+\]
+Since $\sum_{i=1}^r s_i$ is both added to $r$ parts and subtracted from $r$ parts, $|\psi(\lambda)| = 2m$. Every $s_i$ is odd, so the $b$ upper parts are odd and the $a$ lower parts are even. For $1 \le i < r$, we have
+\[
+(d_{b-r+i} - s_i) - (d_{b-r+i+1} - s_{i+1}) = (d_{b-r+i} - d_{b-r+i+1}) - 2 \ge 0
+\]
+and
+\[
+(u_i + s_i) - (u_{i+1} + s_{i+1}) = (u_i - u_{i+1}) + 2 \ge 2.
+\]
+Also, $u_r + s_r = u_r + 1 \ge u_a + 1 > d_1$, and every upper part is strictly larger than every lower part: if $a > r = b$, the smallest upper part is $u_b + 1 > u_{b+1}$; if $b > r = a$, the smallest upper part is $d_{b-a} > d_{b-a+1} - s_1$; and if $a = b = r$, the smallest upper part is $u_r + 1 > d_1 > d_1 - s_1$. The smallest part is $d_b - s_r = d_b - 1 \ge 2$. Hence $\psi(\lambda) \in Q_{eu}^{od,\mathrm{(A)}}(2m)$, and $\psi(\lambda)$ has $b \ge 1$ odd parts.
+
+Given $\psi(\lambda)$, the numbers $a$ and $b$ are the counts of even and odd parts, respectively. Subtracting $s_1, \ldots, s_r$ from the $r$ largest odd parts and adding $s_1, \ldots, s_r$ to the $r$ smallest even parts recovers $U$ and $D$ uniquely, so $\psi$ is injective. Since every partition in the image of $\psi$ has at least one odd part, the image is disjoint from the $p(m)$ partitions of $2m$ into even parts only, all of which belong to $Q_{eu}^{od,\mathrm{(A)}}(2m)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:qeu-formula}]
+Consider first an odd integer $n = 2m + 1$. A partition $\lambda \in Q_{eu}^{od,\mathrm{(A)}}(2m+1)$ has an odd number $2k + 1$ ($k \ge 0$) of distinct odd parts
+\[
+2a_1 + 1 > 2a_2 + 1 > \cdots > 2a_{2k+1} + 1 \ge 3
+\]
+and $s \ge 0$ even parts $2b_1 \ge \cdots \ge 2b_s \ge 2$. If $s \ge 1$, the separation condition $2b_1 < 2a_{2k+1} + 1$ is equivalent to $b_1 \le a_{2k+1}$. The sum of the parts satisfies
+\[
+2\sum_{i=1}^{2k+1} a_i + (2k + 1) + 2\sum_{j=1}^s b_j = 2m + 1 \iff \sum_{i=1}^{2k+1} a_i + \sum_{j=1}^s b_j = m - k.
+\]
+Thus $\mu = (a_1, \ldots, a_{2k+1}, b_1, \ldots, b_s)$ is a partition of $m - k$ of length at least $2k + 1$ whose first $2k + 1$ parts are strictly decreasing. Subtracting the staircase $(2k, 2k-1, \ldots, 1, 0)$ from $(a_1, \ldots, a_{2k+1})$ gives a weakly decreasing sequence
+\[
+\nu = (a_1 - 2k,\; a_2 - (2k-1),\; \ldots,\; a_{2k} - 1,\; a_{2k+1},\; b_1,\; \ldots,\; b_s)
+\]
+of positive integers, since $a_{2k+1} \ge 1$ and $a_i - a_{i+1} \ge 1$ implies $a_i - (2k + 1 - i) \ge a_{i+1} - (2k - i)$. This partition has length $\ell(\nu) = 2k + 1 + s \ge 2k + 1$ and size
+\[
+|\nu| = (m - k) - \frac{2k(2k+1)}{2} = m - 2k^2 - 2k.
+\]
+The map is invertible, as adding $(2k, 2k-1, \ldots, 1, 0)$ back to the first $2k + 1$ parts of $\nu$ recovers $\mu$. By conjugation, partitions of $r$ with length at least $2k + 1$ are in bijection with partitions of $r$ having largest part at least $2k + 1$, of which there are $p(r) - p_{\le 2k}(r)$. Summing over $k \ge 0$ yields \eqref{eq:qeu-odd}.
+
+For an even integer $n = 2m$, the number of distinct odd parts is even, say $2k$ ($k \ge 0$). The case $k = 0$ counts the $p(m)$ partitions of $2m$ into even parts only. For $k \ge 1$, writing the odd parts as $2a_1 + 1 > \cdots > 2a_{2k} + 1 \ge 3$ and the even parts as $2b_1 \ge \cdots \ge 2b_s \ge 2$, subtracting $(2k-1, 2k-2, \ldots, 1, 0)$ from $(a_1, \ldots, a_{2k})$ gives a bijection onto partitions of $m - k - k(2k-1) = m - 2k^2$ with length at least $2k$, counted by $p(m - 2k^2) - p_{\le 2k-1}(m - 2k^2)$. Summing over $k \ge 0$ proves \eqref{eq:qeu-even}.
+
+Finally, for $m \ge 5$, keeping only the terms $k = 0$ and $k = 1$ in \eqref{eq:qeu-odd} gives
+\[
+q_{eu}^{od}(2m+1) \ge p(m) + p(m - 4) - p_{\le 2}(m - 4).
+\]
+For every $r \ge 1$, deleting one part equal to $1$ gives a bijection between partitions of $r$ containing a $1$ and $\mathcal{P}(r - 1)$, so $p(r) - p(r - 1) = p_{\ge 2}(r)$. Also, adding $1$ to the largest part shows that $p_{\ge 2}(r) \le p_{\ge 2}(r + 1)$ for all $r \ge 1$. Hence
+\[
+p(m) - p(m - 4) = \sum_{j=0}^3 p_{\ge 2}(m - j) \le 4\,p_{\ge 2}(m).
+\]
+Since $p_{\le 2}(m - 4) = \lfloor (m-4)/2 \rfloor + 1 \le m$ for $m \ge 5$, we obtain \eqref{eq:qeu-odd-lb}.
+\end{proof}
+
+\section{Auxiliary Partition Bounds}\label{sec:lemmas}
+
+In this section we prove three explicit upper bounds by elementary injections on partitions and their conjugates.
+
+\begin{lemma}\label{lem:pge}
+Let $s \ge 3$, $T \ge s$, and $r \ge 1$ be integers. Put $L := \lceil r / (T - 1) \rceil$ and
+\[
+C_s(L) := \sum_{u=0}^{L-1} p_{\le s-2}(u).
+\]
+Then
+\begin{equation}\label{eq:lem-pge}
+p_{\ge s}(r) \le \left(\frac{1}{p_{\le s-1}(T)} + \frac{1}{C_s(L)}\right) p(r).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{P}_{\ge s}(r)$ be the set of partitions of $r$ with all parts at least $s$. We split $\mathcal{P}_{\ge s}(r)$ into $\mathcal{A}_1 = \{\lambda \in \mathcal{P}_{\ge s}(r) : \lambda_1 \ge T\}$ and $\mathcal{A}_2 = \{\lambda \in \mathcal{P}_{\ge s}(r) : \lambda_1 \le T - 1\}$.
+
+First consider $\mathcal{A}_1$. For each $\lambda \in \mathcal{A}_1$ and each partition $\rho \in \mathcal{P}_{\le s-1}(\lambda_1)$, form a partition $\omega \in \mathcal{P}(r)$ by removing $\lambda_1$ from $\lambda$ and inserting the parts of $\rho$ in weakly decreasing order. Every remaining part of $\lambda$ is at least $s$, while every part of $\rho$ is at most $s - 1$. Thus $\omega$ uniquely determines $\rho$ (as the subpartition of parts at most $s - 1$), hence $\lambda_1 = |\rho|$, and hence $\lambda$. The map $(\lambda, \rho) \mapsto \omega$ is therefore injective into $\mathcal{P}(r)$. Since appending a part equal to $1$ shows that $p_{\le s-1}(t)$ is non-decreasing in $t$, we have $|\mathcal{P}_{\le s-1}(\lambda_1)| \ge p_{\le s-1}(T)$, and hence
+\[
+|\mathcal{A}_1|\,p_{\le s-1}(T) \le p(r).
+\]
+
+Now consider $\mathcal{A}_2$. Let $\mathcal{D}_s(L)$ be the set of tuples $\mathbf{d} = (d_1, \ldots, d_{s-2}) \in \mathbb{Z}_{\ge 0}^{s-2}$ satisfying
+\[
+S_{\mathrm{tot}} := \sum_{i=1}^{s-2} i\,d_i \le L - 1.
+\]
+Viewing $d_i$ as the multiplicity of $i$ and grouping by $u = S_{\mathrm{tot}} \in \{0, \ldots, L - 1\}$ shows that $|\mathcal{D}_s(L)| = \sum_{u=0}^{L-1} p_{\le s-2}(u) = C_s(L)$.
+
+For $\lambda \in \mathcal{A}_2$, its conjugate $\mu = \lambda' \in \mathcal{P}(r)$ satisfies $r = |\lambda| \le (T - 1)\ell(\lambda)$, so $\ell(\lambda) \ge L$. Because every part of $\lambda$ is at least $s$, the first $s$ parts of $\mu$ are all equal to $\ell(\lambda)$:
+\[
+\mu_1 = \mu_2 = \cdots = \mu_s = \ell(\lambda) \ge L.
+\]
+Given $\mathbf{d} = (d_1, \ldots, d_{s-2}) \in \mathcal{D}_s(L)$, set $S_k := \sum_{i=k}^{s-2} d_i$ for $1 \le k \le s - 2$. Then $S_1 \ge \cdots \ge S_{s-2} \ge 0$ and $\sum_{k=1}^{s-2} S_k = S_{\mathrm{tot}} \le L - 1 \le \mu_1 - 1$. Replace the first $s$ parts $(\mu_1, \ldots, \mu_s)$ of $\mu$ by
+\[
+\bigl(\mu_1 + S_1,\; \ldots,\; \mu_1 + S_{s-2},\; \mu_1,\; \mu_1 - S_{\mathrm{tot}}\bigr),
+\]
+keep $(\mu_{s+1}, \mu_{s+2}, \ldots)$ unchanged, and sort weakly decreasingly to obtain $\tau \in \mathcal{P}(r)$. Since $\mu_1 - S_{\mathrm{tot}} \ge 1$ and the sum is preserved, $\tau$ is indeed a partition of $r$.
+
+To see that $(\lambda, \mathbf{d}) \mapsto \tau$ is injective, note that $\mu_1 - S_{\mathrm{tot}} \le \mu_1$ and $\mu_j \le \mu_1$ for all $j \ge s + 1$, whereas $\mu_1 + S_1 \ge \cdots \ge \mu_1 + S_{s-2} \ge \mu_1$. Thus the first $s - 1$ parts of $\tau$ are
+\[
+\tau_k = \mu_1 + S_k \quad (1 \le k \le s - 2), \qquad \tau_{s-1} = \mu_1.
+\]
+From $\tau$ we recover $\mu_1 = \tau_{s-1}$, each $d_i = \tau_i - \tau_{i+1}$ for $1 \le i \le s - 2$, and therefore $S_{\mathrm{tot}}$. Deleting $(\tau_1, \ldots, \tau_{s-1})$ and one copy of $\mu_1 - S_{\mathrm{tot}}$ from $\tau$ and reinserting $s$ copies of $\mu_1$ recovers $\mu$, and conjugation recovers $\lambda$. Hence $|\mathcal{A}_2|\,C_s(L) \le p(r)$.
+
+Adding the bounds for $\mathcal{A}_1$ and $\mathcal{A}_2$ gives \eqref{eq:lem-pge}.
+\end{proof}
+
+For integers $J \ge 4$ and $m \ge 1$, define
+\[
+\mathcal{V}_J^*(m) := \bigl\{\nu \in \mathcal{P}(m) : m_2(\nu), \ldots, m_J(\nu) \le 1 \;\text{ and }\; m_1(\nu) \le \lfloor \nu_1 / 2 \rfloor + 1\bigr\}.
+\]
+
+\begin{lemma}\label{lem:V}
+Let $J \ge 4$, $T \ge J + 1$, and $m \ge 1$ be integers. Let $c_1(t)$ be the number of non-negative integer solutions $(q_2, q_3, \ldots, q_J)$ to
+\begin{equation}\label{eq:c1-eq}
+4q_2 + 9q_3 + \sum_{i=4}^J 2i\,q_i = t,
+\end{equation}
+and set $v_1(T) := \min\{c_1(T), c_1(T+1), c_1(T+2), c_1(T+3)\}$. Put
+\[
+L := \lceil m / (T - 1) \rceil, \qquad M := L - \lfloor (T + 1)/2 \rfloor - (J - 1).
+\]
+If $M \ge 1$, let $C_{2,V}(J, M) := \sum_{u=0}^{\lfloor (M-1)/2 \rfloor} p_{\{2, \ldots, J-1\}}(u)$, where $p_{\{2,\ldots,J-1\}}(u)$ denotes the number of partitions of $u$ into parts from $\{2, \ldots, J - 1\}$. Then
+\begin{equation}\label{eq:lem-V}
+|\mathcal{V}_J^*(m)| \le \left(\frac{1}{v_1(T)} + \frac{2}{C_{2,V}(J, M)}\right) p(m).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\mathcal{V}_J^*(m) = \mathcal{B}_1 \cup \mathcal{B}_2$, where $\mathcal{B}_1 = \{\nu \in \mathcal{V}_J^*(m) : \nu_1 \ge T\}$ and $\mathcal{B}_2 = \{\nu \in \mathcal{V}_J^*(m) : \nu_1 \le T - 1\}$.
+
+For $\mathcal{B}_1$, observe that for any $t \ge 4$, increasing $q_2$ by $1$ injects solutions of \eqref{eq:c1-eq} for $t - 4$ into those for $t$, so $c_1(t) \ge c_1(t - 4)$. By induction in steps of $4$, $c_1(t) \ge v_1(T)$ for all $t \ge T$. For each $\nu \in \mathcal{B}_1$ and each solution $(q_2, \ldots, q_J)$ of \eqref{eq:c1-eq} with $t = \nu_1$, form $\omega \in \mathcal{P}(m)$ by removing $\nu_1$ from $\nu$ and inserting $2q_2$ copies of $2$, $3q_3$ copies of $3$, and $2q_i$ copies of $i$ for $4 \le i \le J$, sorting weakly decreasingly. The sum is unchanged because $2(2q_2) + 3(3q_3) + \sum_{i=4}^J i(2q_i) = \nu_1$. Since $\nu \in \mathcal{V}_J^*(m)$ has $m_i(\nu) \in \{0, 1\}$ for all $2 \le i \le J$, we have
+\[
+m_3(\omega) = m_3(\nu) + 3q_3, \qquad m_i(\omega) = m_i(\nu) + 2q_i \quad (i \in \{2, 4, \ldots, J\}).
+\]
+Hence $\omega$ uniquely determines $q_3 = \lfloor m_3(\omega)/3 \rfloor$ and $q_i = \lfloor m_i(\omega)/2 \rfloor$ for $i \in \{2, 4, \ldots, J\}$. Deleting these inserted parts recovers $\nu$ without $\nu_1$, and \eqref{eq:c1-eq} recovers $\nu_1$. Thus the map is injective into $\mathcal{P}(m)$, so $|\mathcal{B}_1|\,v_1(T) \le p(m)$.
+
+For $\mathcal{B}_2$, let $\nu \in \mathcal{B}_2$ and put $\mu = \nu' \in \mathcal{P}(m)$. Then $\mu_1 = \ell(\nu) \ge \lceil m/(T-1)\rceil = L$. Moreover,
+\[
+\mu_1 - \mu_2 = m_1(\nu) \le \lfloor (T - 1)/2 \rfloor + 1 = \lfloor (T + 1)/2 \rfloor,
+\]
+and $\mu_i - \mu_{i+1} = m_i(\nu) \in \{0, 1\}$ for every $2 \le i \le J$. Therefore
+\[
+\mu_{J+1} = \mu_1 - (\mu_1 - \mu_2) - \sum_{i=2}^J (\mu_i - \mu_{i+1}) \ge L - \lfloor (T + 1)/2 \rfloor - (J - 1) = M \ge 1,
+\]
+and in particular $\ell(\mu) \ge J + 1$.
+
+Let $\mathcal{E}_J(M)$ be the set of tuples $\mathbf{d} = (d_2, \ldots, d_{J-1}) \in \mathbb{Z}_{\ge 0}^{J-2}$ satisfying
+\[
+S_{\mathrm{tot}} := \sum_{i=2}^{J-1} 2i\,d_i \le M - 1,
+\]
+or equivalently $\sum_{i=2}^{J-1} i\,d_i \le \lfloor (M-1)/2 \rfloor$, so $|\mathcal{E}_J(M)| = C_{2,V}(J, M)$. For $\mathbf{d} \in \mathcal{E}_J(M)$, define
+\[
+S_k := \sum_{i=k}^{J-1} 2d_i \quad (2 \le k \le J - 1), \qquad S_1 := S_2, \qquad S_J := 0.
+\]
+Then $S_1 = S_2 \ge S_3 \ge \cdots \ge S_{J-1} \ge S_J = 0$, and
+\[
+\sum_{k=1}^{J-1} S_k = S_2 + \sum_{k=2}^{J-1} \sum_{i=k}^{J-1} 2d_i = \sum_{i=2}^{J-1} 2i\,d_i = S_{\mathrm{tot}} \le M - 1 \le \mu_{J+1} - 1.
+\]
+Replace the first $J + 1$ parts $(\mu_1, \ldots, \mu_J, \mu_{J+1})$ of $\mu$ by
+\[
+\bigl(\mu_1 + S_1,\; \ldots,\; \mu_{J-1} + S_{J-1},\; \mu_J,\; \mu_{J+1} - S_{\mathrm{tot}}\bigr),
+\]
+leave $(\mu_{J+2}, \ldots)$ unchanged, and sort weakly decreasingly to obtain $\tau \in \mathcal{P}(m)$. Since $\mu_{J+1} - S_{\mathrm{tot}} \ge 1$, every part is positive and $|\tau| = m$.
+
+Set $b(\nu) := m_J(\nu) = \mu_J - \mu_{J+1} \in \{0, 1\}$. We claim that $(\nu, \mathbf{d}) \mapsto (\tau, b(\nu))$ is an injection into $\mathcal{P}(m) \times \{0, 1\}$. For $1 \le k \le J - 1$, we have $(\mu_k + S_k) - (\mu_{k+1} + S_{k+1}) = (\mu_k - \mu_{k+1}) + (S_k - S_{k+1}) \ge 0$, while $\mu_{J+1} - S_{\mathrm{tot}} \le \mu_{J+1} \le \mu_J$ and $\mu_j \le \mu_J$ for all $j \ge J + 2$. Hence the largest $J$ parts of $\tau$ are precisely $\tau_k = \mu_k + S_k$ for $1 \le k \le J$. For each $2 \le i \le J - 1$,
+\[
+\tau_i - \tau_{i+1} = (\mu_i - \mu_{i+1}) + 2d_i = m_i(\nu) + 2d_i.
+\]
+Because $m_i(\nu) \in \{0, 1\}$, we recover $m_i(\nu) = (\tau_i - \tau_{i+1}) \bmod 2$ and $d_i = \lfloor (\tau_i - \tau_{i+1})/2 \rfloor$. From $\mathbf{d}$ we compute $S_1, \ldots, S_J$ and $S_{\mathrm{tot}}$, and hence $\mu_k = \tau_k - S_k$ for $1 \le k \le J$. The bit $b(\nu)$ then gives $\mu_{J+1} = \mu_J - b(\nu)$. Removing $(\tau_1, \ldots, \tau_J)$ and one copy of $\mu_{J+1} - S_{\mathrm{tot}}$ from $\tau$ and reinserting $(\mu_1, \ldots, \mu_{J+1})$ recovers $\mu$, and conjugation recovers $\nu$.
+
+It follows that $|\mathcal{B}_2|\,C_{2,V}(J, M) \le 2\,p(m)$. Adding the bounds for $\mathcal{B}_1$ and $\mathcal{B}_2$ establishes \eqref{eq:lem-V}.
+\end{proof}
+
+\begin{lemma}\label{lem:pge2}
+Let $D \ge 2$, $S \ge 2$, and $r_0 \ge 1$ be integers such that $S - 1 > \lfloor (3(D-1) - 1)/2 \rfloor$. Then for every integer $r \ge r_0$,
+\begin{equation}\label{eq:lem-pge2}
+\frac{p_{\ge 2}(r)}{p(r)} \le \frac{1}{D} + \sum_{u=1}^{D-1} \frac{S!\,(S-1)!\,2^u}{(u-1)!\,r_0^{\,S - 1 - \lfloor (3u-1)/2 \rfloor}} =: B_2(r_0; D, S),
+\end{equation}
+and moreover
+\begin{equation}\label{eq:lem-m-over-p}
+\frac{r}{p(r)} \le \frac{S!\,(S-1)!}{r_0^{\,S-2}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\lambda \in \mathcal{P}_{\ge 2}(r)$, let $D(\lambda)$ denote the number of distinct part sizes appearing in $\lambda$.
+
+We first bound the partitions with $D(\lambda) \ge D$. For each such $\lambda \in \mathcal{P}_{\ge 2}(r)$ and each distinct part size $d$ occurring in $\lambda$, delete one copy of $d$ and insert $d$ copies of $1$. Since $\lambda$ has no parts equal to $1$, the resulting partition $\omega \in \mathcal{P}(r)$ satisfies $m_1(\omega) = d$, so $\omega$ uniquely determines $d$ and $\lambda$. Therefore
+\[
+D \cdot \bigl|\{\lambda \in \mathcal{P}_{\ge 2}(r) : D(\lambda) \ge D\}\bigr| \le p(r).
+\]
+
+Next, fix $u \in \{1, \ldots, D - 1\}$ and consider partitions $\lambda \in \mathcal{P}_{\ge 2}(r)$ with $D(\lambda) = u$. Such a partition is uniquely determined by its distinct part sizes $a_1 > a_2 > \cdots > a_u \ge 2$ and their multiplicities $m_1, \ldots, m_u \ge 1$. Setting $x_i = a_i m_i \ge 1$ gives a composition $(x_1, \ldots, x_u)$ of $r$ into $u$ positive parts, of which there are $\binom{r-1}{u-1} \le r^{u-1}/(u-1)!$. For each $i$, since $a_i m_i = x_i \le r$, we have $\min(a_i, m_i) \le \lfloor \sqrt{r} \rfloor$, so $(a_i, m_i)$ is determined by $\min(a_i, m_i) \in \{1, \ldots, \lfloor \sqrt{r} \rfloor\}$ together with one bit telling whether $a_i \le m_i$. This leaves at most $2\lfloor \sqrt{r} \rfloor$ possibilities for each index $i$. Using $\lfloor \sqrt{r} \rfloor^u \le r^{\lfloor (u+1)/2 \rfloor}$ (which follows from $\lfloor \sqrt{r} \rfloor^2 \le r$ and $\lfloor \sqrt{r} \rfloor \le r$) together with the identity $(u - 1) + \lfloor (u + 1)/2 \rfloor = \lfloor (3u - 1)/2 \rfloor$, we obtain
+\[
+\bigl|\{\lambda \in \mathcal{P}_{\ge 2}(r) : D(\lambda) = u\}\bigr|
+\le \binom{r-1}{u-1}\bigl(2\lfloor\sqrt{r}\rfloor\bigr)^u
+\le \frac{2^u}{(u-1)!}\,r^{\,u - 1 + \lfloor (u+1)/2 \rfloor}
+= \frac{2^u}{(u-1)!}\,r^{\,\lfloor (3u-1)/2 \rfloor}.
+\]
+
+Finally, we prove a lower bound on $p(r)$. For any weak composition $(z_1, \ldots, z_S) \in \mathbb{Z}_{\ge 0}^S$ with $\sum_{j=1}^S z_j = r$, define $c_j = \lfloor z_j/j \rfloor$ and $\mathrm{rem}_j = z_j \bmod j$ for $2 \le j \le S$, and put $c_1 = r - \sum_{j=2}^S j c_j \ge 0$. The partition with $c_j$ copies of $j$ ($1 \le j \le S$) belongs to $\mathcal{P}_{\le S}(r)$, and together with the remainder tuple $(\mathrm{rem}_2, \ldots, \mathrm{rem}_S) \in \prod_{j=2}^S \{0, \ldots, j-1\}$ it uniquely determines $(z_1, \ldots, z_S)$, since $z_j = j c_j + \mathrm{rem}_j$ for $j \ge 2$ and $z_1 = r - \sum_{j=2}^S z_j$. Hence
+\[
+\binom{r + S - 1}{S - 1} \le S!\,p_{\le S}(r) \le S!\,p(r).
+\]
+Because $\binom{r+S-1}{S-1} = \frac{1}{(S-1)!}\prod_{t=1}^{S-1}(r + t) \ge \frac{r^{S-1}}{(S-1)!}$, we deduce that
+\[
+r^{S-1} \le S!\,(S-1)!\,p(r).
+\]
+For $r \ge r_0$ and $S \ge 2$, this immediately gives \eqref{eq:lem-m-over-p}. Dividing the bound for $D(\lambda) = u$ by this lower bound on $p(r)$ and using $r \ge r_0$ with $S - 1 - \lfloor (3u-1)/2 \rfloor \ge 1$ yields \eqref{eq:lem-pge2}.
+\end{proof}
+
+\section{Head-Plus-Tail Decomposition of \texorpdfstring{$Q_{od}^{eu,\mathrm{(A)}}(n)$}{Q\_od\^{}eu,(A)(n)}}\label{sec:decomp}
+
+Write $n = 2m + \delta$ with $\delta \in \{0, 1\}$ and $m = \lfloor n/2 \rfloor$. Every partition $\lambda \in Q_{od}^{eu,\mathrm{(A)}}(n)$ has $t \ge 1$ distinct odd parts $o_1 > o_2 > \cdots > o_t \ge 3$ and $s \ge 0$ even parts $e_1 \ge \cdots \ge e_s$ with $e_s > o_1$ whenever $s \ge 1$. Matching parity with $n$ forces $t = 2k + \delta$ for some integer $k \ge 0$ (with $k \ge 1$ if $\delta = 0$, and $k \ge 0$ if $\delta = 1$).
+
+Setting $c_i := (o_i - 1)/2$ and $d_j := e_j/2$ establishes a bijection between $Q_{od}^{eu,\mathrm{(A)}}(2m + \delta)$ and pairs $\bigl((d_1, \ldots, d_s),\; (c_1, \ldots, c_{2k+\delta})\bigr)$ satisfying
+\begin{equation}\label{eq:half-size}
+d_1 \ge \cdots \ge d_s \ge c_1 + 1, \qquad c_1 > c_2 > \cdots > c_{2k+\delta} \ge 1, \qquad \sum_{j=1}^s d_j + \sum_{i=1}^{2k+\delta} c_i + k = m.
+\end{equation}
+In particular, $c_1 \ge 2k + \delta$. Fix an integer $J \ge 4$ (later we take $J = 8$) and split $Q_{od}^{eu,\mathrm{(A)}}(2m + \delta)$ according to whether $c_1 < J$ or $c_1 \ge J$.
+
+\begin{proposition}\label{prop:decomp}
+Let $J \ge 4$ and suppose $m > \frac{J(J-1)}{2} + \lfloor J/2 \rfloor$.
+\begin{enumerate}
+\item[\textup{(a)}] For even $n = 2m$,
+\begin{equation}\label{eq:decomp-even}
+q_{od}^{eu}(2m) \le \sum_{j=2}^{J-1} 2^{j-2}\,p_{\ge j+1}(m) + 2\,|\mathcal{V}_J^*(m)|.
+\end{equation}
+\item[\textup{(b)}] For odd $n = 2m + 1$,
+\begin{equation}\label{eq:decomp-odd}
+q_{od}^{eu}(2m+1) \le p_{\ge 2}(m - 1) + \sum_{j=2}^{J-1} 2^{j-2}\,p_{\ge j+1}(m) + 2\,|\mathcal{V}_J^*(m)|.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Consider first the head $c_1 < J$. For a fixed value $c_1 = j \in \{2, \ldots, J - 1\}$, the remaining integers $\{c_2, \ldots, c_{2k+\delta}\}$ form a subset $S \subseteq \{1, \ldots, j - 1\}$ with $|S| \equiv 1 - \delta \pmod 2$. Since $j - 1 \ge 1$, exactly $2^{j-2}$ subsets of $\{1, \ldots, j - 1\}$ have this parity. For each such $S$, we have $k = (|S| + 1 - \delta)/2$, and $(d_1, \ldots, d_s)$ is a partition counted by $p_{\ge j+1}(m - \sigma(j, S))$, where
+\[
+1 \le j \le \sigma(j, S) := j + \sum_{x \in S} x + \frac{|S| + 1 - \delta}{2}
+\le \frac{j(j+1)}{2} + \left\lfloor \frac{j - \delta}{2} \right\rfloor.
+\]
+By assumption $m - \sigma(j, S) \ge 1$. For $r \ge 1$, the function $p_{\ge s}(r)$ is non-decreasing: if $1 \le r < s$ then $p_{\ge s}(r) = 0 \le p_{\ge s}(r + 1)$, and if $r \ge s$ then adding $1$ to the largest part injects $\mathcal{P}_{\ge s}(r)$ into $\mathcal{P}_{\ge s}(r + 1)$. Hence $p_{\ge j+1}(m - \sigma(j, S)) \le p_{\ge j+1}(m)$. When $\delta = 1$, there is also the case $c_1 = 1$, which forces $k = 0$ and $S = \emptyset$, leaving $(d_1, \ldots, d_s)$ counted by $p_{\ge 2}(m - 1)$.
+
+Now consider the tail $c_1 \ge J$. Put $\epsilon := \mathbf{1}_{c_{2k+\delta} = 1} \in \{0, 1\}$, and map $\lambda$ to $(\nu, \epsilon)$, where $\nu$ is the partition obtained by sorting the multiset
+\[
+\{d_1, \ldots, d_s\} \cup \bigl(\{c_1, \ldots, c_{2k+\delta}\} \setminus \{1\}\bigr) \cup \{\underbrace{1, \ldots, 1}_{k + \epsilon}\}.
+\]
+Its sum is $\sum d_j + (\sum c_i - \epsilon) + (k + \epsilon) = m$, so $\nu \in \mathcal{P}(m)$. Because every $d_j$ satisfies $d_j \ge c_1 + 1 \ge J + 1$ and $c_1 > \cdots > c_{2k+\delta}$ are strictly decreasing, we have $m_i(\nu) \le 1$ for every $2 \le i \le J$. Furthermore, $\nu_1 \ge c_1 \ge 2k + \delta$ gives $k \le \lfloor (\nu_1 - \delta)/2 \rfloor$, and therefore
+\[
+m_1(\nu) = k + \epsilon \le \left\lfloor \frac{\nu_1 - \delta}{2} \right\rfloor + 1 \le \left\lfloor \frac{\nu_1}{2} \right\rfloor + 1.
+\]
+Hence $\nu \in \mathcal{V}_J^*(m)$.
+
+To check that $\lambda \mapsto (\nu, \epsilon)$ is injective, note that from $(\nu, \epsilon)$ we recover $k = m_1(\nu) - \epsilon$. Removing all parts equal to $1$ from $\nu$, the $2k + \delta - \epsilon$ smallest remaining parts (together with a single $1$ if $\epsilon = 1$) must be $(c_1, \ldots, c_{2k+\delta})$, and the remaining parts must be $(d_1, \ldots, d_s)$. Thus the tail has size at most $2\,|\mathcal{V}_J^*(m)|$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:even} and~\ref{thm:odd}}\label{sec:even-odd}
+
+For fixed parameters $J$, $T$, and $r_0$, the upper bounds in Lemmas~\ref{lem:pge}, \ref{lem:V}, and~\ref{lem:pge2} are non-increasing in $m$, because $L = \lceil m/(T-1)\rceil$ and $M$ are non-decreasing in $m$, and $C_s(L)$ and $C_{2,V}(J, M)$ are non-decreasing in their arguments. Checking the resulting rational inequality at a single value $m = m_0$ therefore establishes it for all $m \ge m_0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:even}]
+Take $J = 8$ and $m_0 = 2000$. For each $j \in \{2, \ldots, 7\}$ (with $s = j + 1$), Table~\ref{tab:even-params} lists a fixed threshold $T_j$, the value $L_j = \lceil m_0/(T_j - 1)\rceil$, the exact counts $p_{\le j}(T_j)$ and $C_{j+1}(L_j)$, and the contribution $2^{j-2} B_{j+1}(m_0; T_j)$, where
+\[
+B_s(r; T) := \frac{1}{p_{\le s-1}(T)} + \frac{1}{C_s(\lceil r/(T-1)\rceil)}.
+\]
+
+\begin{table}[ht]
+\centering
+\caption{Parameters for Theorem~\ref{thm:even} ($J = 8$, $m_0 = 2000$, even $n = 2m \ge 4000$).}\label{tab:even-params}
+\begin{tabular}{ccrrrrr}
+\toprule
+$j$ & $s = j+1$ & $T_j$ & $L_j$ & $p_{\le j}(T_j)$ & $C_s(L_j)$ & $2^{j-2} B_s(m_0; T_j)$ \\
+\midrule
+$2$ & $3$ & $58$ & $36$ & $30$    & $36$    & $0.061111$ \\
+$3$ & $4$ & $61$ & $34$ & $341$   & $306$   & $0.012401$ \\
+$4$ & $5$ & $56$ & $37$ & $1575$  & $1708$  & $0.004882$ \\
+$5$ & $6$ & $56$ & $37$ & $5608$  & $5104$  & $0.002994$ \\
+$6$ & $7$ & $54$ & $38$ & $12692$ & $12520$ & $0.002539$ \\
+$7$ & $8$ & $54$ & $38$ & $26226$ & $22427$ & $0.002647$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the tail $\mathcal{V}_8^*(m)$, choose $T_V = 40$. At $m_0 = 2000$, we have
+\[
+L = \lceil 2000/39 \rceil = 52, \qquad M = 52 - \lfloor 41/2 \rfloor - 7 = 25, \qquad \lfloor (M-1)/2 \rfloor = 12.
+\]
+Direct evaluation gives $(c_1(40), c_1(41), c_1(42), c_1(43)) = (44, 23, 44, 22)$, so $v_1(40) = 22$. We also find $C_{2,V}(8, 25) = \sum_{u=0}^{12} p_{\{2,\ldots,7\}}(u) = 65$. By Lemma~\ref{lem:V}, for all $m \ge 2000$,
+\[
+2\,\frac{|\mathcal{V}_8^*(m)|}{p(m)} \le 2\left(\frac{1}{22} + \frac{2}{65}\right) = \frac{218}{1430} \approx 0.152448.
+\]
+Combining Proposition~\ref{prop:decomp}(a), Lemma~\ref{lem:pge} at $r = m \ge m_0$, Table~\ref{tab:even-params}, and the tail estimate yields, for every $m \ge 2000$,
+\[
+4\,\frac{q_{od}^{eu}(2m)}{p(m)} \le 4\left(\sum_{j=2}^{7} 2^{j-2} B_{j+1}(m_0; T_j) + \frac{218}{1430}\right) \approx 0.956083 < 1.
+\]
+Exact rational arithmetic verifies that this inequality holds with margin $1 - \mathrm{RHS} \approx 0.043917$, so $p(m) > 4\,q_{od}^{eu}(2m)$ for all $m \ge 2000$.
+
+For $1 \le m \le 1999$, exact integer computation (see Section~\ref{sec:verif}) confirms that $p(m) > 4\,q_{od}^{eu}(2m)$ for every $m$. In this range, the largest ratio occurs at $m = 4$ ($n = 8$), where $p(4) = 5$ and $q_{od}^{eu}(8) = 1$, giving $4\,q_{od}^{eu}(8)/p(4) = 4/5 = 0.8$. Finally, Lemma~\ref{lem:transfer} together with \eqref{eq:pm-bound} gives $q_{eu}^{od}(2m) \ge q_{od}^{eu}(2m) + p(m) > 5\,q_{od}^{eu}(2m)$ for all $m \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Take $J = 8$ and $m_0 = 2400$ (so $n_0 = 2m_0 + 1 = 4801$), and apply Lemma~\ref{lem:pge2} with $D = 9$, $S = 49$, and $r_0 = m_0 - 1 = 2399$. Note that $S - 1 = 48 > 11 = \lfloor (3 \cdot 8 - 1)/2 \rfloor$. Exact evaluation of \eqref{eq:lem-pge2} gives
+\[
+B_2 := B_2(2399; 9, 49) = \frac{1}{9} + \sum_{u=1}^{8} \frac{49!\,48!\,2^u}{(u-1)!\,2399^{\,48 - \lfloor (3u-1)/2 \rfloor}} \approx 0.114448,
+\]
+whose largest sum term is $u = 8$ ($\approx 3.332 \times 10^{-3}$), while \eqref{eq:lem-m-over-p} yields
+\[
+\frac{m}{p(m)} \le \frac{49!\,48!}{2400^{47}} \approx 1.019 \times 10^{-35} \qquad (m \ge 2400).
+\]
+For every $m \ge 2400$, Lemma~\ref{lem:pge2} gives $p_{\ge 2}(m - 1) \le B_2\,p(m - 1) \le B_2\,p(m)$ and $p_{\ge 2}(m) \le B_2\,p(m)$. Using \eqref{eq:qeu-odd-lb} from Proposition~\ref{prop:qeu-formula}, we obtain for all $m \ge 2400$:
+\[
+\frac{q_{eu}^{od}(2m+1)}{p(m)} \ge 2 - 4 B_2 - \frac{49!\,48!}{2400^{47}} \approx 1.542208.
+\]
+
+For the head terms $j \in \{2, \ldots, 7\}$ in Proposition~\ref{prop:decomp}(b), we apply Lemma~\ref{lem:pge} at $r = m \ge m_0$ with the parameters listed in Table~\ref{tab:odd-params}.
+
+\begin{table}[ht]
+\centering
+\caption{Parameters for Theorem~\ref{thm:odd} ($J = 8$, $m_0 = 2400$, odd $n = 2m+1 \ge 4801$).}\label{tab:odd-params}
+\begin{tabular}{ccrrrrr}
+\toprule
+$j$ & $s = j+1$ & $T_j$ & $L_j$ & $p_{\le j}(T_j)$ & $C_s(L_j)$ & $2^{j-2} B_s(m_0; T_j)$ \\
+\midrule
+$2$ & $3$ & $64$ & $39$ & $33$    & $39$    & $0.055944$ \\
+$3$ & $4$ & $67$ & $37$ & $408$   & $361$   & $0.010442$ \\
+$4$ & $5$ & $62$ & $40$ & $2087$  & $2128$  & $0.003796$ \\
+$5$ & $6$ & $62$ & $40$ & $8056$  & $6754$  & $0.002178$ \\
+$6$ & $7$ & $60$ & $41$ & $19858$ & $17338$ & $0.001729$ \\
+$7$ & $8$ & $60$ & $41$ & $43819$ & $32459$ & $0.001716$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the tail $\mathcal{V}_8^*(m)$, we again take $T_V = 40$. At $m_0 = 2400$,
+\[
+L = \lceil 2400/39 \rceil = 62, \qquad M = 62 - 20 - 7 = 35, \qquad \lfloor (M-1)/2 \rfloor = 17,
+\]
+with $v_1(40) = 22$ and $C_{2,V}(8, 35) = \sum_{u=0}^{17} p_{\{2,\ldots,7\}}(u) = 201$. Thus
+\[
+2\,\frac{|\mathcal{V}_8^*(m)|}{p(m)} \le 2\left(\frac{1}{22} + \frac{2}{201}\right) = \frac{490}{4422} \approx 0.110810.
+\]
+Combining Proposition~\ref{prop:decomp}(b), Lemma~\ref{lem:pge2}, Table~\ref{tab:odd-params}, and the tail bound gives, for all $m \ge 2400$,
+\[
+5\,\frac{q_{od}^{eu}(2m+1)}{p(m)}
+\le 5\left(B_2 + \sum_{j=2}^7 2^{j-2} B_{j+1}(m_0; T_j) + \frac{490}{4422}\right)
+\approx 1.505311 < 1.542208
+\le \frac{q_{eu}^{od}(2m+1)}{p(m)},
+\]
+with a margin of approximately $0.036897$ verified in exact rational arithmetic. This proves \eqref{eq:odd-five} for all odd $n \ge 4801$.
+
+For the finite range $0 \le m \le 2399$ (odd $1 \le n \le 4799$), exact integer computation (see Section~\ref{sec:verif}) shows that $q_{eu}^{od}(n) \le 5\,q_{od}^{eu}(n)$ for all $30$ odd integers $1 \le n \le 59$, and $q_{eu}^{od}(n) > 5\,q_{od}^{eu}(n)$ for all odd $61 \le n \le 4799$. Table~\ref{tab:samples} lists representative values for even $n$ and around the threshold $n = 59/61$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact values of $q_{eu}^{od}(n)$ and $q_{od}^{eu}(n)$ in Convention~\textup{(A)} at representative even values and near the odd threshold $n = 59/61$.}\label{tab:samples}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & $q_{eu}^{od}(n)$ & $q_{od}^{eu}(n)$ & $q_{eu}^{od}(n) - 5\,q_{od}^{eu}(n)$ & $q_{eu}^{od}(n)/q_{od}^{eu}(n)$ \\
+\midrule
+$2$  & $1$  & $0$ & $1$  & $\infty$ \\
+$4$  & $2$  & $0$ & $2$  & $\infty$ \\
+$6$  & $3$  & $0$ & $3$  & $\infty$ \\
+$8$  & $6$  & $1$ & $1$  & $6.000$ \\
+$10$ & $9$  & $1$ & $4$  & $9.000$ \\
+$12$ & $15$ & $2$ & $5$  & $7.500$ \\
+$14$ & $21$ & $3$ & $6$  & $7.000$ \\
+$16$ & $32$ & $4$ & $12$ & $8.000$ \\
+$20$ & $63$ & $8$ & $23$ & $7.875$ \\
+$100$ & $412158$ & $15496$ & $334678$ & $26.598$ \\
+\midrule
+$55$ & $4375$  & $924$  & $-245$ & $4.735$ \\
+$57$ & $5447$  & $1102$ & $-63$  & $4.943$ \\
+$59$ & $6735$  & $1352$ & $-25$  & $4.982$ \\
+$61$ & $8327$  & $1606$ & $297$  & $5.185$ \\
+$63$ & $10235$ & $1955$ & $460$  & $5.235$ \\
+$65$ & $12573$ & $2319$ & $978$  & $5.422$ \\
+$101$ & $336953$ & $44226$ & $115823$ & $7.619$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Concluding Remarks}\label{sec:remarks}
+
+The method of Sections~\ref{sec:lemmas}--\ref{sec:even-odd} is not tied to fixed constants. Allowing the threshold $T$ in Lemmas~\ref{lem:pge} and~\ref{lem:V} to grow like $\sqrt{m}$ (while $J$ grows slowly) gives an elementary proof that $q_{od}^{eu}(2m)/p(m) \to 0$, recovering the $O(m^{-1/2})$ decay rate up to logarithmic factors without using the circle method. At the cutoffs $n = 4000$ ($m = 2000$) and $n = 4801$ ($m = 2400$), the actual ratios are already
+\[
+\frac{q_{eu}^{od}(4000)}{q_{od}^{eu}(4000)} \approx 2617.1 \qquad\text{and}\qquad \frac{q_{eu}^{od}(4801)}{q_{od}^{eu}(4801)} \approx 150.5,
+\]
+well above $5$. We also note that our computed value
+\[
+\frac{q_{eu}^{od}(400)}{q_{od}^{eu}(400)} = \frac{10399005543906}{67113392884} \approx 154.947
+\]
+agrees with Remark~10.6 of \cite{AKMS2026}.
+
+Several other conjectures in \cite{AKMS2026} remain open for elementary methods. These include the parity biases in Conjecture~10.1 (namely $q_{od}^{eu,\mathrm{(BW)}}(2m) > q_{ed}^{ou,\mathrm{(BW)}}(2m)$ for $m > 3$ in the Ballantine--Welch convention, and the odd parity bias in Convention~(A)) as well as the second part of Conjecture~10.3, which asserts that $p_{ou}^{ed}(n) > 2\,p_{ed}^{ou}(n)$ for $n = 23$ and all $n \ge 25$ in Convention~(BW). In that second part, a staircase-shift argument gives a lower bound on $p_{ou}^{ed,\mathrm{(BW)}}(n)$ in terms of shifted values of the odd-part partition function $p_o(n)$, suggesting that an elementary bound on $p_o(n) - p_o(n - 1)$ analogous to Lemma~\ref{lem:pge2} may lead to a similar proof.
+
+\section{Finite Computation and Formal Verification}\label{sec:verif}
+
+The finite cases $1 \le m \le 1999$ of Theorem~\ref{thm:even} and $0 \le m \le 2399$ of Theorem~\ref{thm:odd} were checked by exact integer arithmetic using two independent dynamic programs up to $n = 5001$: one derived directly from the defining separation and distinctness rules of $Q_{od}^{eu,\mathrm{(A)}}(n)$ and $Q_{eu}^{od,\mathrm{(A)}}(n)$ in $n$, and a second working in half-size coordinates via Proposition~\ref{prop:qeu-formula} and the subset-parity counts from \eqref{eq:half-size}. Both computations agree for every $1 \le n \le 5001$ and match direct enumeration for $1 \le n \le 20$. All entries of Tables~\ref{tab:even-params} and~\ref{tab:odd-params} and the tail inequalities at $m_0 = 2000$ and $m_0 = 2400$ were likewise verified in exact rational arithmetic without floating-point rounding.
+
+In addition, the entire proof of Theorems~\ref{thm:even} and~\ref{thm:odd}, Corollary~\ref{cor:classification}, and Proposition~\ref{prop:qeu-formula}, including all combinatorial injections, the asymptotic tail bounds, and the finite range $n \le 4800$, has been formally verified in Lean~4 \cite{MouraUllrich2021}. The formalization is built directly from first principles using only the standard foundational axioms of Lean~4, without external libraries or unverified computational shortcuts.
+
+Because a direct dynamic program up to $n = 4800$ is too slow to run inside a proof-assistant kernel, the finite range is certified in Lean~4 by combining three elementary combinatorial ingredients with Kronecker substitution in base $B = 2^{256}$.
+
+First, Euler's pentagonal number theorem is proved via Franklin's involution \cite{Andrews1976}. Writing $P(x) = \sum_{n=0}^{4799} p(n)\,x^n$ and letting $\Phi^+(x)$ and $\Phi^-(x)$ be the positive and negative pentagonal series truncated below degree $4800$, the packed integer congruence
+\[
+P(B)\,\Phi^+(B) \equiv 1 + P(B)\,\Phi^-(B) \pmod{B^{4800}}
+\]
+has no carries between base-$B$ digits and certifies all $4800$ values $p(0), \ldots, p(4799)$ in a single kernel equality check.
+
+Second, let $q_{\mathrm{odd},1}(n)$ denote the number of partitions of $n$ into distinct positive odd parts. Encoding a pair of such partitions through a shifted Maya diagram and Frobenius coordinates yields the elementary bound
+\[
+q_{\mathrm{odd},1}(n)^2 \le \sum_{j \in \mathbb{Z}} p(n - 2j^2) =: C(n) \qquad \text{for all } n \ge 0.
+\]
+Letting $\Theta(x) = \sum_{|j| \le 48} x^{2j^2}$, one packed multiplication $C(B) \equiv P(B)\,\Theta(B) \pmod{B^{4800}}$ certifies $C(n)$ for $n < 4800$. Pointwise checks $C(2r) < (U_{\mathrm{ev}}(r) + 1)^2$ and $C(2r+1) < (U_{\mathrm{od}}(r) + 1)^2$ then provide verified integer upper bounds $q_{\mathrm{odd},1}(2r) \le U_{\mathrm{ev}}(r)$ and $q_{\mathrm{odd},1}(2r+1) \le U_{\mathrm{od}}(r)$ for $24 \le r < 2400$.
+
+Third, for any threshold $K \ge 1$, let $Q_{\mathrm{head}}(K, \delta, m)$ be the number of partitions in $Q_{od}^{eu,\mathrm{(A)}}(2m+\delta)$ with $c_1 \le K$ in the half-size encoding \eqref{eq:half-size}. For $60 \le m < 2400$ and $\delta \in \{0, 1\}$, separating $c_1 \le 23$ from $c_1 \ge 24$ yields
+\[
+q_{od}^{eu}(2m+\delta) \le Q_{\mathrm{head}}(23, \delta, m) + \sum_{\substack{0 \le E \le m \\ m - E \ge 24}} p_{\ge 25}(E)\,q_{\mathrm{odd},1}\bigl(2(m-E)+\delta\bigr),
+\]
+where both $p_{\ge 25}(E)$ and $Q_{\mathrm{head}}(23, \delta, m)$ are exact finite convolutions against $p$. Packed base-$B$ identities certify all values of $p_{\ge 25}$, $Q_{\mathrm{head}}$, and the resulting tail bounds, establishing $4\,q_{od}^{eu}(2m) < p(m)$ for $60 \le m < 2000$ and $5\,q_{od}^{eu}(2m+1) + \lfloor (m-4)/2 \rfloor + 1 < p(m) + p(m-4)$ for $60 \le m < 2400$. Finally, for $0 \le m < 60$, we always have $c_1 \le 59$ and hence $q_{od}^{eu}(2m+\delta) = Q_{\mathrm{head}}(59, \delta, m)$; exact packed evaluation modulo $B^{60}$ together with \eqref{eq:qeu-odd} settles all cases $1 \le n \le 119$.
+
+The Lean~4 formalization and computational verification code are available from the authors upon request.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

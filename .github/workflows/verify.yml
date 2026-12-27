@@ -1,0 +1,50 @@
+name: Verify Lean 4 & Python Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run exact Python verification suite
+        run: python scripts/verify_all.py
+
+      - name: Install elan and Lean 4
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build pure Lean 4 formalization
+        working-directory: lean
+        run: lake build
+
+      - name: Audit axioms and forbidden tokens
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          OUT=$(lake env lean --stdin <<'EOF'
+          import PartitionParity
+          #print axioms PartitionParity.remark_10_4
+          #print axioms PartitionParity.conjecture_10_3_a
+          #print axioms PartitionParity.remark_10_6_odd
+          #print axioms PartitionParity.complete_classification
+          #print axioms PartitionParity.q_eu_od_odd_formula
+          EOF
+          )
+          echo "$OUT"
+          if echo "$OUT" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"; then
+            echo "ERROR: Unexpected axiom detected!"
+            exit 1
+          fi
